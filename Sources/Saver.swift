@@ -52,6 +52,9 @@ final class Saver: NSObject, ObservableObject, URLSessionDownloadDelegate {
         if let error, (error as NSError).code != NSURLErrorCancelled { message = failed }
     }
 
+    /// A file that is already on the phone.
+    func keep(_ file: URL) { deliver(file) }
+
     private func deliver(_ file: URL) {
         let kind: PHAssetResourceType
         switch file.pathExtension.lowercased() {

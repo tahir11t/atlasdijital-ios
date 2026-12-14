@@ -4,12 +4,17 @@ import SwiftUI
 struct AtlasdijitalApp: App {
     @StateObject private var connection = Connection()
     @StateObject private var saver = Saver()
+    @StateObject private var downloads = Downloads()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(connection)
                 .environmentObject(saver)
+                .environmentObject(downloads)
+#if targetEnvironment(simulator)
+                .task { await SelfTest.runIfAsked(downloads) }
+#endif
                 .preferredColorScheme(.dark)
                 .tint(Brand.accent)
         }
@@ -18,6 +23,7 @@ struct AtlasdijitalApp: App {
 
 enum Brand {
     static let navy = Color(red: 7 / 255, green: 20 / 255, blue: 40 / 255)
+    static let panel = Color(red: 12 / 255, green: 30 / 255, blue: 58 / 255)
     static let accent = Color(red: 56 / 255, green: 189 / 255, blue: 248 / 255)
     static let onAccent = Color(red: 6 / 255, green: 32 / 255, blue: 51 / 255)
 }
@@ -37,10 +43,15 @@ struct RootView: View {
     var body: some View {
         ZStack {
             Brand.navy.ignoresSafeArea()
-            if let home = connection.home {
-                ConnectedView(home: home)
-            } else {
-                PairView()
+            TabView {
+                HomeView()
+                    .tabItem { Label(tr("This phone", "هذا الهاتف", "Bu telefon"), systemImage: "iphone") }
+                Group {
+                    if let home = connection.home { ConnectedView(home: home) } else { PairView() }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Brand.navy)
+                .tabItem { Label(tr("My PC", "حاسوبي", "Bilgisayarım"), systemImage: "desktopcomputer") }
             }
             if let progress = saver.progress {
                 SavingView(progress: progress) { saver.cancel() }

@@ -11,12 +11,13 @@ concurrency:
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
         run: |
           command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          bash Engine/get-engine.sh
           xcodegen generate
       - name: Build
         run: |
@@ -37,3 +38,11 @@ jobs:
         with:
           name: Atlasdijital-iPhone
           path: build/ipa/Atlasdijital.ipa
+      - name: Build for the simulated iPhone
+        run: |
+          set -o pipefail
+          xcodebuild build -project Atlasdijital.xcodeproj -scheme Atlasdijital -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tail -40
+      - name: Test on a simulated iPhone
+        run: bash Engine/test.sh build/sim/Build/Products/Release-iphonesimulator/Atlasdijital.app
