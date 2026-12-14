@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "لمسح الرمز المعروض على حاسوبك وتوصيل هذا الهاتف.";
+NSPhotoLibraryAddUsageDescription = "لحفظ الفيديوهات والصور في تطبيق الصور.";
+NSLocalNetworkUsageDescription = "للاتصال بتطبيق Atlasdijital على حاسوبك عبر شبكة Wi-Fi.";

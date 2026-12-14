@@ -1,0 +1,30 @@
+# Builds Atlasdijital.ipa without an Apple signature. It is signed with a free Apple ID while installing it on the iPhone.
+workflows:
+  iphone-free:
+    name: iPhone app (free Apple ID)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Make the Xcode project
+        script: |
+          set -e
+          command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+      - name: Build the app
+        script: |
+          set -eo pipefail
+          xcodebuild build -project Atlasdijital.xcodeproj -scheme Atlasdijital -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
+      - name: Pack the iPhone file
+        script: |
+          set -e
+          mkdir -p build/ipa/Payload
+          cp -R build/derived/Build/Products/Release-iphoneos/Atlasdijital.app build/ipa/Payload/
+          cd build/ipa
+          zip -qry Atlasdijital.ipa Payload
+    artifacts:
+      - build/ipa/Atlasdijital.ipa
+      - build.log

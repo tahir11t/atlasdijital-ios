@@ -1,0 +1,39 @@
+name: iPhone app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Atlasdijital.xcodeproj -scheme Atlasdijital -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
+      - name: Show errors on the run page
+        if: failure()
+        run: |
+          [ -f build.log ] && grep -E "error:" build.log | sort -u | head -10 | sed "s|$PWD/||g; s/^/::error::/" || true
+      - name: Pack the iPhone file
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/derived/Build/Products/Release-iphoneos/Atlasdijital.app build/ipa/Payload/
+          cd build/ipa && zip -qry Atlasdijital.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Atlasdijital-iPhone
+          path: build/ipa/Atlasdijital.ipa

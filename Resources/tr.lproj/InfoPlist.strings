@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "Bu telefonu bağlamak için bilgisayarınızdaki kodu okutur.";
+NSPhotoLibraryAddUsageDescription = "Videolarınızı ve resimlerinizi Fotoğraflar'a kaydeder.";
+NSLocalNetworkUsageDescription = "Wi-Fi üzerinden bilgisayarınızdaki Atlasdijital'e bağlanır.";

@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "Scans the code shown on your PC to connect this phone.";
+NSPhotoLibraryAddUsageDescription = "Saves your videos and pictures to Photos.";
+NSLocalNetworkUsageDescription = "Connects to Atlasdijital on your PC over your Wi-Fi.";

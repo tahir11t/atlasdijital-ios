@@ -1,0 +1,44 @@
+# XcodeGen turns this into the Xcode project during the build.
+name: Atlasdijital
+options:
+  bundleIdPrefix: com.atlasdijital
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+targets:
+  Atlasdijital:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Resources
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Atlasdijital
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleLocalizations: [en, ar, tr]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Scans the code shown on your PC to connect this phone.
+        NSPhotoLibraryAddUsageDescription: Saves your videos and pictures to Photos.
+        NSLocalNetworkUsageDescription: Connects to Atlasdijital on your PC over your Wi-Fi.
+        # The PC is reached by its number address on the home network, without HTTPS. The app itself only accepts such addresses.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atlasdijital.phone
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  Atlasdijital:
+    build:
+      targets:
+        Atlasdijital: all
