@@ -12,7 +12,8 @@ enum SelfTest {
         func write(_ line: String) { lines.append(line); try? lines.joined(separator: "\n").write(to: report, atomically: true, encoding: .utf8) }
 
         write("engine " + (await Engine.raw("version", [:])))
-        write("search " + String((await Engine.raw("search", ["text": "me at the zoo"])).prefix(300)))
+        write("youtube script " + (await Engine.raw("check", [:])).prefix(600))
+        write("search " + String((await Engine.raw("search", ["text": "me at the zoo"])).prefix(150)))
         for link in words[(start + 1)...] where link.hasPrefix("http") {
             for audio in [false, true] {
                 let began = Date()

@@ -61,7 +61,7 @@ def _is(codec, names):
 
 def _usable(f):
     # Pieces packed as MPEG-TS cannot be opened by AVFoundation, so streams come last (see _rank).
-    return f.get('url') and not f.get('has_drm') and f.get('ext') not in ('mhtml', 'webm', 'flv', 'ogg', 'opus')
+    return f.get('url') and not f.get('has_drm') and f.get('ext') in ('mp4', 'm4v', 'mov', 'm4a', 'mp3')
 
 
 def _rank(f):
@@ -118,6 +118,24 @@ def version(_):
     return {'engine': yt_dlp.version.__version__}
 
 
+def check(_):
+    """Test builds only: solves a challenge with YouTube's current player script."""
+    import re
+    import time
+    from yt_dlp.extractor.youtube.jsc._director import initialize_jsc_director
+    from yt_dlp.extractor.youtube.jsc.provider import JsChallengeRequest, JsChallengeType, NChallengeInput
+    log = Quiet()
+    with yt_dlp.YoutubeDL(_options(log)) as ydl:
+        page = ydl.urlopen('https://www.youtube.com/iframe_api').read().decode()
+        player = re.search(r'player\\?/([0-9a-fA-F]{8})\\?/', page)[1]
+        url = f'https://www.youtube.com/s/player/{player}/player_ias.vflset/en_US/base.js'
+        director = initialize_jsc_director(ydl.get_info_extractor('Youtube'))
+        began = time.time()
+        request = JsChallengeRequest(JsChallengeType.N, NChallengeInput(url, ['ZdZIqFPQK-Ty8wId']))
+        solved = [answer.output.results for _, answer in director.bulk_solve([request])]
+    return {'player': player, 'solved': solved, 'seconds': round(time.time() - began, 1), 'log': log.lines[-4:]}
+
+
 def search(args):
     log = Quiet()
     with yt_dlp.YoutubeDL(_options(log, extract_flat=True, playlist_items=None)) as ydl:
@@ -170,7 +188,7 @@ def download(args):
 def call(name, text):
     """The only function Swift calls. It always returns JSON."""
     try:
-        return json.dumps({'search': search, 'download': download, 'version': version}[name](json.loads(text)))
+        return json.dumps({'search': search, 'download': download, 'version': version, 'check': check}[name](json.loads(text)))
     except yt_dlp.utils.DownloadCancelled:
         return json.dumps({'cancelled': True})
     except Exception as e:
